@@ -136,6 +136,10 @@ func _physics_process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	seconds += delta
+	# He pushes past whoever is in his way.
+	var between := player.position - guard.position
+	if guard.mood == Guard.Mood.ROUND and between.length() < 44:
+		player.position = Courtyard.pushed_out(guard.position + (between.normalized() if between else Vector2.DOWN) * 44, Player.RADIUS)
 	if courtyard.take_shard(player.position):
 		shards += 1
 		if shards == 3:

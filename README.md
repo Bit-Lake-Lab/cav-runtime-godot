@@ -137,11 +137,11 @@ is made only when the player has no models yet: to ship different ones in an upd
 
 | | Shipped | Tested |
 |---|---|---|
-| macOS arm64 (13 or later) | yes | test suite and an exported game, Godot 4.8; test suite, Godot 4.3 |
+| macOS arm64 (13 or later) | yes | test suite and exported games, Godot 4.8; test suite, Godot 4.3 |
 | Linux arm64 (glibc 2.28 or later) | yes | test suite and an exported game, Godot 4.8 |
 | Linux x86-64 (glibc 2.28 or later) | yes | test suite, Godot 4.8 |
 | Windows x86-64 | yes | test suite, Godot 4.8 |
-| Android arm64 (7.0 or later) | yes | an exported game on an emulator, Android 15 |
+| Android arm64 (7.0 or later) | yes | an exported game on an emulator, Android 15, with the addon 0.1.0 |
 | iOS arm64 (15 or later) | yes | an exported game builds and links for devices; not run |
 
 There is no runtime for Intel Macs, 32-bit systems, Windows on Arm, consoles or the web. On an

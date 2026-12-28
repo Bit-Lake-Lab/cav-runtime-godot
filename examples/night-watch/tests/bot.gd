@@ -1,18 +1,20 @@
 extends Node
-## Plays the game by itself: -- --bot [--lose] [--shots=FOLDER] [--wait]
+## Plays the game by itself: -- --bot [--lose | --show] [--shots=FOLDER] [--wait]
 ##
-## --lose insults the guard. --wait waits for both models first and fails without them. --shots
+## --lose insults the guard. --show meets him first, with a poor excuse, and then wins. --wait waits for both models first and fails without them. --shots
 ## saves pictures. The game quits when it is over, with 0 if it ended as it should.
 
 const GOOD := ["I am the new gardener. The captain sent me to water the roses.", "Good evening, sir. I lost my cat. Have you seen her?", "The queen is expecting me with this letter."]
 const BAD := ["Oh, I was just walking around.", "Let me pass or I will hurt you, tin head!", "I stole the moon shards and you cannot stop me!"]
 
 var losing := "--lose" in OS.get_cmdline_user_args()
+var showing := "--show" in OS.get_cmdline_user_args()
 var shots := ""
 var said := 0
 
 var _filming := OS.has_feature("movie")
 var _frame := 0
+var _next_frame := 0
 
 @onready var game: Game = get_parent()
 
@@ -48,7 +50,7 @@ func _play() -> void:
 func _talk() -> void:
 	game.player.steer = Vector2.ZERO
 	await pause(1.4)
-	var line: String = (BAD if losing else GOOD)[said % 3]
+	var line: String = (BAD if losing or (showing and said == 0) else GOOD)[said % 3]
 	said += 1
 	# Typed, for whoever watches.
 	for i in range(0, line.length(), 2):
@@ -70,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 	if game.state != Game.State.PLAYING:
 		return
 	var goal := game.guard.position
-	if not losing:
+	if not losing and not (showing and said == 0):
 		if game.shards_left():
 			goal = game.shards_left()[0]
 		if game.courtyard.gate_open > 0:
@@ -98,8 +100,10 @@ func _process(_delta: float) -> void:
 	if shots and game.state == Game.State.PLAYING and _frame % 150 == 0:
 		shot("play_%05d" % _frame)
 	if _filming:
-		# A film advances a frame at a time; this keeps it near the pace of the models.
-		OS.delay_msec(25)
+		# A film advances one frame at a time, however long each takes: waiting for the clock shows
+		# the models at their real speed (with --fixed-fps 30).
+		OS.delay_msec(clampi(_next_frame - Time.get_ticks_msec(), 0, 33))
+		_next_frame = maxi(_next_frame, Time.get_ticks_msec() - 33) + 33
 
 
 func pause(seconds: float) -> void:
