@@ -32,6 +32,7 @@ struct Session {
 
 	std::mutex open_mutex; // held while the runtime opens: never taken on the main thread
 	std::shared_ptr<Core> core;
+	std::atomic<bool> closing{ false }; // close() was called: it lets go of the core shortly
 
 	std::mutex mutex;
 	std::condition_variable changed;

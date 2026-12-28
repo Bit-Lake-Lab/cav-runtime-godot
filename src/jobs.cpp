@@ -150,6 +150,7 @@ std::map<std::string, Folder> &folders = *new std::map<std::string, Folder>;
 struct Core {
 	std::string folder;
 	CavsMesh *mesh = nullptr;
+	std::vector<std::weak_ptr<Session>> holders; // folders_mutex
 	~Core() {
 		if (mesh) runtime_library().cavs_mesh_close(mesh);
 		std::lock_guard lock(folders_mutex);
@@ -259,19 +260,36 @@ bool prepare_folders(const Session &s, Job &job, Failure &failure) {
 	return true;
 }
 
-std::shared_ptr<Core> open_core(const Session &s, Job &job, Failure &failure) {
+/// With folders_mutex held: whether a session has the runtime open and is not closing it.
+bool in_use(const Core &core) {
+	return std::any_of(core.holders.begin(), core.holders.end(), [](const std::weak_ptr<Session> &w) {
+		auto s = w.lock();
+		return s && !s->closing;
+	});
+}
+
+std::shared_ptr<Core> open_core(const std::shared_ptr<Session> &session, Job &job, Failure &failure) {
+	const Session &s = *session;
 	const RuntimeLibrary &lib = runtime_library();
 	if (!lib.error.empty()) {
 		failure = { "MESH-E-NO-RUNTIME", lib.error };
 		return nullptr;
 	}
 	{
+		// Let go only with the mutex free: it may be the last hold, and ~Core takes the mutex.
+		std::shared_ptr<Core> open;
 		std::unique_lock lock(folders_mutex);
 		for (;;) {
 			auto at = folders.find(s.data_dir);
 			if (at == folders.end()) break;
-			if (auto open = at->second.core.lock()) {
-				if (at->second.config == s.config) return open;
+			open = at->second.core.lock();
+			if (open && at->second.config == s.config) {
+				auto &h = open->holders;
+				h.erase(std::remove_if(h.begin(), h.end(), [](const std::weak_ptr<Session> &w) { return w.expired(); }), h.end());
+				h.push_back(session);
+				return open;
+			}
+			if (open && in_use(*open)) {
 				failure = { "MESH-E-INVALID", s.data_dir + " is open with other settings: close that CavRuntime first, or use CavRuntime.shared()" };
 				return nullptr;
 			}
@@ -279,6 +297,13 @@ std::shared_ptr<Core> open_core(const Session &s, Job &job, Failure &failure) {
 			if (job.cancelled) {
 				failure = { "MESH-E-CANCELLED", "cancelled" };
 				return nullptr;
+			}
+			if (open) {
+				lock.unlock();
+				open.reset();
+				lock.lock();
+				at = folders.find(s.data_dir);
+				if (at == folders.end()) break;
 			}
 			folders_changed.wait_for(lock, std::chrono::milliseconds(100));
 		}
@@ -294,6 +319,7 @@ std::shared_ptr<Core> open_core(const Session &s, Job &job, Failure &failure) {
 		return nullptr;
 	}
 	std::lock_guard lock(folders_mutex);
+	core->holders.push_back(session);
 	folders[s.data_dir].core = core;
 	folders_changed.notify_all();
 	return core;
@@ -382,7 +408,7 @@ void jobs::run(std::shared_ptr<Job> job, Work work) {
 			{
 				// Held while opening: the session's other jobs wait for the same runtime.
 				std::lock_guard lock(s.open_mutex);
-				if (!s.core) s.core = open_core(s, *job, failure);
+				if (!s.core) s.core = open_core(job->session, *job, failure);
 				core = s.core;
 			}
 			if (core) {
@@ -411,6 +437,7 @@ void jobs::run(std::shared_ptr<Job> job, Work work) {
 }
 
 void jobs::close(std::shared_ptr<Session> session, std::shared_ptr<Job> job) {
+	session->closing = true;
 	launch([session = std::move(session), job]() mutable {
 		{
 			std::unique_lock lock(session->mutex);
