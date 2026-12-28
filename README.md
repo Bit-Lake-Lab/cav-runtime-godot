@@ -138,7 +138,7 @@ not exist.
 
 ## Things to know
 
-- The library adds 41 to 80 MB to a game, before compression, on each platform.
+- The library adds 35 to 85 MB to a game, before compression, on each platform.
 - A model competes with the game for the machine. Give it fewer `threads`, or
   `{"device": "gpu"}`, and load it behind a loading screen (`CavModel`, `load_on_ready`).
 - Small models are quick and often wrong: never put a secret in a prompt that the player must not
