@@ -10,7 +10,7 @@ For Godot 4.3 and later, from GDScript and C#.
 ## Install
 
 1. Download `cav-runtime-godot-<version>.zip` from the
-   [releases](https://github.com/Bit-Lake-Lab/cav-godot/releases) and unzip it into your project,
+   [releases](https://github.com/Bit-Lake-Lab/cav-runtime-godot/releases) and unzip it into your project,
    so that you have `addons/cav_runtime/`.
 2. Open the project. If the editor was already open, or is Godot 4.3, restart it once.
 
@@ -54,7 +54,17 @@ if answers and answers.action.choice == "attack":
     attack()
 ```
 
-`demo/npc.tscn` puts both together: a guard at a gate. It downloads 1.2 GB of models.
+## An example game
+
+[Night Watch](https://github.com/Bit-Lake-Lab/cav-runtime-godot/tree/main/examples/night-watch) is a small stealth game that uses both. You steal three moon
+shards and talk a guard into opening the gate: a decision model judges what you type, its
+probabilities move the game, and a chat model says the answer.
+
+![The guard answers, and the bars show how he judged it](https://raw.githubusercontent.com/Bit-Lake-Lab/cav-runtime-godot/main/store/screenshot-3.png)
+
+Download `cav-runtime-godot-example-<version>.zip` from the
+[releases](https://github.com/Bit-Lake-Lab/cav-runtime-godot/releases), open it with Godot and press
+F5. It has the addon inside, and downloads 1.8 GB of models if you ask it to.
 
 ## Everything else
 
@@ -98,6 +108,9 @@ licence and abilities. **A model's licence is its publisher's**: read it (`licen
 ship a game that uses it. The catalog has chat, vision and speech models; embeddings and image
 segmentation need a `source` of your own.
 
+To use any other model, convert it with CavChat: **[Your own models](docs/converted-models.md)**
+explains it step by step.
+
 Models are kept in `user://cav_runtime`.
 
 ### Shipping a model inside the game
@@ -111,6 +124,9 @@ Add `models/*` to the export preset's filter of non-resource files, and before t
 ```gdscript
 CavRuntime.shared().preinstalled = "res://models"
 ```
+
+Models converted with CavChat go in with `--converted <folder>`: see
+[the guide](docs/converted-models.md#3-ship-it-inside-the-game).
 
 The first run copies the folder to `user://` and needs no network. So the model takes its space
 twice, and more than its download: smollm-135m is a 92 MB download and a 267 MB folder. The copy
@@ -170,6 +186,7 @@ python3 scripts/package.py                  # dist/, with every platform fetched
 
 The addon's code is under the [Apache License 2.0](LICENSE). The CAV Runtime libraries it ships
 are proprietary software of Bit Lake Lab, in binary form only: see
-[LICENSE-BINARIES.md](LICENSE-BINARIES.md). Those terms are still a draft under legal review.
+[LICENSE-BINARIES.md](LICENSE-BINARIES.md).
 The third-party software inside the libraries is listed in `THIRD-PARTY-NOTICES.txt`, which the
-released addon carries: ship it with your game too.
+released addon carries: ship it with your game too. In short: you may use the libraries, and
+redistribute them unmodified inside the games you make with this addon, free of charge.

@@ -1,9 +1,5 @@
 # CAV Runtime binaries
 
-> **DRAFT — terms to be confirmed by Bit Lake Lab (legal review).** Nothing in this file is
-> final. Until it is, ask Bit Lake Lab before you redistribute the binaries in any way not
-> described below.
-
 The source code in this repository is licensed under the Apache License 2.0 ([LICENSE](LICENSE)).
 That licence does **not** cover the prebuilt CAV Runtime binaries in the released addon:
 
@@ -22,7 +18,5 @@ You may use the binaries, and redistribute them unmodified inside the games and 
 build with this addon.
 
 The libraries include third-party software under its own licences: `THIRD-PARTY-NOTICES.txt`, in the
-released addon, lists it. A game that ships the libraries should carry that file, or its text in
+released addon, lists it. A game that ships the libraries must carry that file, or its text in
 the credits.
-
-The full terms will be written after that review.

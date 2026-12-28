@@ -10,9 +10,8 @@ config_version=5
 
 [application]
 
-config/name="CAV Runtime"
+config/name="CAV Runtime addon"
 config/description="AI models inside the game, on the player's machine"
-config/version="0.1.0"
-run/main_scene="res://demo/npc.tscn"
+config/version="0.1.1"
 config/features=PackedStringArray("4.3")
 config/icon="res://icon.svg"

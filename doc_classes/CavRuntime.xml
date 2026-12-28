@@ -17,7 +17,7 @@
 		Models are named by their id in the catalog: see [method list_catalog]. Each has its publisher's licence: read it ([method license]) before shipping a game with it.
 	</description>
 	<tutorials>
-		<link title="CAV Runtime for Godot">https://github.com/Bit-Lake-Lab/cav-godot</link>
+		<link title="CAV Runtime for Godot">https://github.com/Bit-Lake-Lab/cav-runtime-godot</link>
 	</tutorials>
 	<methods>
 		<method name="audio_part" qualifiers="static">
@@ -235,13 +235,15 @@
 			The token for [member gateway]. Whoever has the game can read it.
 		</member>
 		<member name="preinstalled" type="String" setter="set_preinstalled" getter="get_preinstalled" default="&quot;&quot;">
-			A folder with models shipped with the game, such as [code]res://models[/code], copied to [member data_dir] the first time. [code]addons/cav_runtime/tools/preinstall.gd[/code] makes one.
+			A folder with models shipped with the game, such as [code]res://models[/code], copied to [member data_dir] the first time. [code]addons/cav_runtime/tools/preinstall.gd[/code] makes one, with models of the catalog, models converted with CavChat, or both.
+			Converted models take the place of [member source], so leave that empty. Name them with their version, such as [code]"my-model@v1"[/code]: a plain name is looked up in the [member catalog] first, which fails with no network.
 		</member>
 		<member name="requires" type="PackedStringArray" setter="set_requires" getter="get_requires" default="PackedStringArray()">
 			Rules every model must meet, such as [code]signed-by &lt;hex key&gt;[/code].
 		</member>
 		<member name="source" type="String" setter="set_source" getter="get_source" default="&quot;&quot;">
-			Your own models: a CAVS DB repository, as a URL or a folder. Empty for none.
+			Your own models: a CAVS DB repository, as a URL or a folder, such as the one CavChat's Model converter saves to. Empty for none. The [member catalog]'s models are available too.
+			A folder must exist and be writable, also once its models are installed: one in [code]res://[/code] does not work in an exported game. To ship models with the game, see [member preinstalled].
 		</member>
 		<member name="token" type="String" setter="set_token" getter="get_token" default="&quot;&quot;">
 			The token for [member source]. Whoever has the game can read it.
