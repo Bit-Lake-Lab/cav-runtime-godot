@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Opening a data folder with other settings while another `CavRuntime` was closing it could leave the
+  task, and later ones on that folder, waiting for ever, or fail. Now it waits for the closing one.
+
 ## [0.1.1] - 2026-12-28
 
 - The repository is now `cav-runtime-godot`. The addon's folder, classes and nodes keep their names.

@@ -112,6 +112,20 @@ func test_shared_folder() -> void:
 	tc = c.open()
 	await tc.finished
 	check(tc.is_ok(), "a folder being closed is waited for", tc.error_message)
+	# Back and forth between two settings: each opens while the other is closing.
+	var held := c
+	for i in 50:
+		held.close()
+		held = open("same")
+		if i % 2 == 1:
+			held.catalog = ""
+		tc = held.open()
+		var until := Time.get_ticks_msec() + 20000
+		while not tc.is_done() and Time.get_ticks_msec() < until:
+			await process_frame
+		if not tc.is_ok():
+			break
+	check(tc.is_ok(), "however often", tc.error_message if tc.is_done() else "it never ended")
 
 
 func test_ensure_cancelled() -> void:
