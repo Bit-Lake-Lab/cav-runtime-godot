@@ -19,6 +19,7 @@ env:
 jobs:
   package:
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - run: brew install zig
@@ -44,6 +45,7 @@ jobs:
           - { os: windows-latest, godot: win64.exe, exe: Godot_v4.8-stable_win64_console.exe }
           - { os: macos-15, godot: macos.arm64, exe: Godot.app/Contents/MacOS/Godot }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
