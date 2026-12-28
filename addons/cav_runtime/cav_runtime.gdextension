@@ -1,0 +1,27 @@
+[configuration]
+
+entry_symbol = "cav_runtime_init"
+compatibility_minimum = "4.3"
+reloadable = false
+
+[libraries]
+
+macos = "bin/macos/libcav_godot.dylib"
+windows.x86_64 = "bin/windows-x64/cav_godot.dll"
+linux.x86_64 = "bin/linux-x64/libcav_godot.so"
+linux.arm64 = "bin/linux-arm64/libcav_godot.so"
+android.arm64 = "bin/android-arm64/libcav_godot.so"
+ios = "bin/ios/cav_godot.xcframework"
+
+[dependencies]
+
+macos = { "bin/macos/libmesh_ffi.dylib": "" }
+windows.x86_64 = { "bin/windows-x64/mesh_ffi.dll": "" }
+linux.x86_64 = { "bin/linux-x64/libmesh_ffi.so": "" }
+linux.arm64 = { "bin/linux-arm64/libmesh_ffi.so": "" }
+android.arm64 = { "bin/android-arm64/libmesh_ffi.so": "" }
+
+[icons]
+
+CavRuntime = "icons/cav_runtime.svg"
+CavTask = "icons/cav_runtime.svg"

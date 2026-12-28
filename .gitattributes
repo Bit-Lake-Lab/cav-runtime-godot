@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+
+# Only the addon in a source download. It has no libraries: those are in the release's zip.
+/** export-ignore
+/addons !export-ignore
+/addons/** !export-ignore

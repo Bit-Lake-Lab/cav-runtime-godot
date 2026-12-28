@@ -1,0 +1,78 @@
+name: build
+
+# Builds the addon for every platform once, on macOS, and tests that very zip on each desktop
+# system with a real model. Releases are made by hand from the artifact.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install zig
+      - run: python3 scripts/fetch-natives.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 scripts/build.py macos linux-x64 linux-arm64 windows-x64 android-arm64 ios
+      - run: python3 scripts/package.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  test:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, godot: linux.x86_64, exe: Godot_v4.8-stable_linux.x86_64 }
+          - { os: ubuntu-24.04-arm, godot: linux.arm64, exe: Godot_v4.8-stable_linux.arm64 }
+          - { os: windows-latest, godot: win64.exe, exe: Godot_v4.8-stable_win64_console.exe }
+          - { os: macos-15, godot: macos.arm64, exe: Godot.app/Contents/MacOS/Godot }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Godot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir godot && cd godot && touch .gdignore
+          gh release download "$GODOT" -R godotengine/godot -p "Godot_v${GODOT}_${{ matrix.godot }}.zip" -p SHA512-SUMS.txt
+          python3 ../scripts/unpack-godot.py
+          chmod -R +x . || true
+      - name: The addon as it is released
+        run: |
+          rm -rf addons
+          python3 -m zipfile -e dist/cav-runtime-godot-[0-9]*.zip .
+      - name: Import (twice, see the README)
+        run: |
+          "godot/${{ matrix.exe }}" --headless --path . --import || true
+          "godot/${{ matrix.exe }}" --headless --path . --import
+      - name: Tests
+        env:
+          CAV_RUNTIME_TEST_SPEAK: phonon-31m-en
+          CAV_RUNTIME_TEST_DECIDE: tev1-0.8b
+        run: |
+          export CAV_RUNTIME_TEST_DATA="$(python3 -c 'import tempfile; print(tempfile.gettempdir())')/cav-data"
+          "godot/${{ matrix.exe }}" --headless --path . -s res://tests/run.gd
