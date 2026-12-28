@@ -65,6 +65,8 @@ jobs:
         run: |
           rm -rf addons
           python3 -m zipfile -e dist/cav-runtime-godot-[0-9]*.zip .
+          python3 -m zipfile -e dist/cav-runtime-godot-example-*.zip example
+          touch example/.gdignore
       - name: Import (twice, see the README)
         run: |
           "godot/${{ matrix.exe }}" --headless --path . --import || true
@@ -76,3 +78,13 @@ jobs:
         run: |
           export CAV_RUNTIME_TEST_DATA="$(python3 -c 'import tempfile; print(tempfile.gettempdir())')/cav-data"
           "godot/${{ matrix.exe }}" --headless --path . -s res://tests/run.gd
+      - name: The example game, with made-up models
+        run: |
+          "godot/${{ matrix.exe }}" --headless --path example/night-watch --import || true
+          "godot/${{ matrix.exe }}" --headless --path example/night-watch --import
+          "godot/${{ matrix.exe }}" --headless --fixed-fps 60 --path example/night-watch -s res://tests/run.gd
+      - name: The example game, won and lost with the real models
+        if: matrix.godot == 'linux.x86_64'
+        run: |
+          "godot/${{ matrix.exe }}" --headless --path example/night-watch -- --bot --wait
+          "godot/${{ matrix.exe }}" --headless --path example/night-watch -- --bot --wait --lose

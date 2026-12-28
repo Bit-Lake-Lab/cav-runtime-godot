@@ -15,7 +15,7 @@
 		[signal finished] is emitted once, never before the call that created the task returns: await it right away, or check [method is_done] first. A task under way keeps itself alive; there is no need to hold it.
 	</description>
 	<tutorials>
-		<link title="CAV Runtime for Godot">https://github.com/Bit-Lake-Lab/cav-godot</link>
+		<link title="CAV Runtime for Godot">https://github.com/Bit-Lake-Lab/cav-runtime-godot</link>
 	</tutorials>
 	<methods>
 		<method name="cancel">

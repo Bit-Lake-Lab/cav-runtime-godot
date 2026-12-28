@@ -5,8 +5,8 @@ addons/cav_runtime/bin/<platform>/ (the iOS XCFramework in natives/ios/, for bui
 Usage: python3 scripts/fetch-natives.py [--from DIR] [PLATFORM ...]     (default: every one)
 
 --from takes the archives from a folder instead of downloading them; their SHA-256 is checked
-all the same. While the repository is private, the download uses $GH_TOKEN, $GITHUB_TOKEN or the
-gh command's login.
+all the same. A fork of this repository that is not public needs $GH_TOKEN, $GITHUB_TOKEN or the gh
+command's login.
 """
 import argparse
 import hashlib
@@ -44,7 +44,7 @@ def token():
 
 
 def fetch(release, name):
-    """The asset of a release: by its public address or, for a private repository, by GitHub's API."""
+    """The asset of a release: by its address or, where that needs a login, by GitHub's API."""
     try:
         return urllib.request.urlopen(release + name)
     except urllib.error.HTTPError as e:
@@ -52,7 +52,7 @@ def fetch(release, name):
             raise
     key = token()
     if not key:
-        sys.exit(f"{release}{name}: not found. If the repository is private, set GH_TOKEN")
+        sys.exit(f"{release}{name}: not found. If that repository needs a login, set GH_TOKEN")
 
     def api(url, accept):
         request = urllib.request.Request(url, headers={"Accept": accept})

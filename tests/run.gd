@@ -407,6 +407,52 @@ func test_preinstalled() -> void:
 	_delete(data.path_join(folder))
 
 
+func test_converted() -> void:
+	# A model converted with CavChat, put in a game with the tool and used with no network.
+	var ship := data.path_join("ship")
+	_delete(ship)
+	var output := []
+	var from := ProjectSettings.globalize_path("res://tests/data/tiny-stories")
+	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://addons/cav_runtime/tools/preinstall.gd", "--", ship, "--converted", from], output, true)
+	check(code == 0 and 'load it as "tiny-stories@v1"' in output[0], "preinstall.gd --converted", output)
+	# Into a folder that already has a cache, as when an update of the game brings the model.
+	var folder := "converted_%d" % Time.get_ticks_usec()
+	var rt := open(folder)
+	await rt.device_info().finished
+	await rt.close().finished
+	DirAccess.make_dir_absolute(data.path_join(folder).path_join("cache"))
+	rt.preinstalled = ship
+	rt.catalog = "http://127.0.0.1:9/catalog"
+	var task := rt.ensure("tiny-stories@v1")
+	await task.finished
+	check(task.is_ok(), "a converted model loads offline", task.error_message)
+	task = rt.chat("tiny-stories@v1", "Once upon a time", {"max_tokens": 8, "temperature": 0})
+	await task.finished
+	check(task.is_ok() and task.text.length() > 5, "and writes", [task.error_message, task.text])
+	await rt.close().finished
+	# Later runs, without the shipped folder.
+	_delete(ship)
+	rt = open(folder)
+	rt.catalog = "http://127.0.0.1:9/catalog"
+	task = rt.ensure("tiny-stories@v1")
+	await task.finished
+	check(task.is_ok(), "it stays", task.error_message)
+	await rt.close().finished
+	_delete(data.path_join(folder))
+	# A repository of one's own together with the catalog.
+	var repo := data.path_join("own_repo")
+	_delete(repo)
+	_copy(from, repo)
+	rt = open("models")
+	rt.source = repo
+	for name: String in ["tiny-stories", model]:
+		task = rt.ensure(name)
+		await task.finished
+		check(task.is_ok(), "source and catalog together", [name, task.error_message])
+	await rt.close().finished
+	_delete(repo)
+
+
 func test_quit_midway() -> void:
 	# Games are closed at any moment: other processes that end in the middle of a call.
 	for what: String in Quit.WAYS:
@@ -420,6 +466,14 @@ func test_quit_midway() -> void:
 		check(code == 0 and "quitting" in output[0], "quitting during %s" % what, [code, output])
 		check(took < 20000, "in a moment", took)
 		check(not "ERROR" in output[0], "quietly", output)
+
+
+func _copy(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	for file in DirAccess.get_files_at(from):
+		DirAccess.copy_absolute(from.path_join(file), to.path_join(file))
+	for sub in DirAccess.get_directories_at(from):
+		_copy(from.path_join(sub), to.path_join(sub))
 
 
 func _delete(folder: String) -> void:

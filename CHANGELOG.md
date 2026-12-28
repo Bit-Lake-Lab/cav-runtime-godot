@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1] - 2026-12-28
+
+- The repository is now `cav-runtime-godot`. The addon's folder, classes and nodes keep their names.
+- [Night Watch](https://github.com/Bit-Lake-Lab/cav-runtime-godot/tree/main/examples/night-watch), a small game with a guard who judges and answers what you
+  type, takes the place of the demo.
+- Models converted with CavChat can be shipped inside a game: `preinstall.gd --converted`. The
+  [guide](docs/converted-models.md) goes from the converter to the exported game.
+- `preinstalled` also brings converted models, and does so for players who already have models of
+  the catalog.
+- The licence of the CAV Runtime libraries is final.
+
 ## [0.1.0] - 2026-12-28
 
 The first version, with CAV Runtime 0.10.0, for Godot 4.3 and later.

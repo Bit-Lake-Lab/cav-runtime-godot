@@ -5,7 +5,8 @@ finds the runtime library and the models shipped inside it, with no network.
 Usage: python3 tests/export.py --godot GODOT --template FILE --models DIR [--arch universal]
 
 FILE is macos.zip or linux_release.<arch> of Godot's export templates; DIR a data folder with
-smollm-135m installed (tools/preinstall.gd makes one). The game is made in a temporary folder.
+smollm-135m installed (tools/preinstall.gd makes one). A converted model (tests/data) goes with it.
+The game is made in a temporary folder.
 """
 import argparse
 import platform
@@ -43,8 +44,17 @@ func _ready() -> void:
 	chat.say("Say hello.")
 	var text: String = await chat.replied
 	print("runtime ", CavRuntime.get_runtime_version(), " says: ", text)
+	chat.stop()
+	var own := CavChat.new()
+	add_child(own)
+	own.model = "tiny-stories@v1"
+	own.max_tokens = 12
+	own.failed.connect(func(code: String, message: String) -> void: print("FAILED ", code, " ", message))
+	own.say("Once upon a time")
+	var story: String = await own.replied
+	print("the converted model says: ", story)
 	await ai.close().finished
-	print("OK" if text else "NOTHING SAID")
+	print("OK" if text and story else "NOTHING SAID")
 	get_tree().quit()
 """
 PRESET = """[preset.0]
@@ -77,7 +87,8 @@ def main():
         game = tmp / "game"
         shutil.copytree(ROOT / "addons", game / "addons", ignore=shutil.ignore_patterns(*(
             ["windows-*", "linux-*", "android-*", "ios"] if mac else ["windows-*", "macos", "android-*", "ios"])))
-        shutil.copytree(args.models, game / "models")
+        shutil.copytree(args.models, game / "models", ignore=shutil.ignore_patterns("source"))
+        shutil.copytree(ROOT / "tests/data/tiny-stories", game / "models/source")
         (game / "project.godot").write_text(PROJECT)
         (game / "main.tscn").write_text(SCENE)
         (game / "main.gd").write_text(SCRIPT)

@@ -1,5 +1,7 @@
 * text=auto eol=lf
 *.png binary
+*.mp4 binary
+/tests/data/tiny-stories/** binary
 
 # Only the addon in a source download. It has no libraries: those are in the release's zip.
 /** export-ignore

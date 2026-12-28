@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "jobs.h"
 
+#include <algorithm>
 #include <chrono>
 #include <map>
 #include <set>
@@ -188,20 +189,33 @@ void list_files(const std::string &root, const std::string &sub, Files &out) {
 bool make_dir(const std::string &path) {
 	return gd::call_static("DirAccess", "make_dir_recursive_absolute", 166001499, GDEXTENSION_VARIANT_TYPE_INT, { Var(path) }).to_int() == 0;
 }
+bool has_file(const std::string &path) {
+	return gd::call_static("FileAccess", "file_exists", 2323990056, GDEXTENSION_VARIANT_TYPE_BOOL, { Var(path) }).to_bool();
+}
 bool has_dir(const std::string &path) {
 	return gd::call_static("DirAccess", "dir_exists_absolute", 2323990056, GDEXTENSION_VARIANT_TYPE_BOOL, { Var(path) }).to_bool();
 }
 
-/// The data folder: on the first run, a copy of the one shipped with the game. Godot's file API
+/// The data folder: on the first run, a copy of the one shipped with the game. Its cache/ has models
+/// of the catalog and its source/ the game's own (a CAVS DB repository): each is copied
+/// if this machine lacks it, so an update of the game may bring the other. Godot's file API
 /// copies it, since that reads the game's .pck and an APK's assets as well as folders.
 bool prepare_folders(const Session &s, Job &job, Failure &failure) {
 	Files files;
-	bool copy = false;
+	bool copy = false, nothing = false;
 	with_godot([&] {
-		copy = !s.preinstalled.empty() && !has_dir(s.data_dir + "/cache");
-		if (copy) list_files(s.preinstalled, "", files);
+		if (s.preinstalled.empty()) return;
+		const bool cache = !has_dir(s.data_dir + "/cache");
+		const bool source = s.catalog_only && !has_file(s.data_dir + "/source/superblock.json");
+		if (!cache && !source) return;
+		list_files(s.preinstalled, "", files);
+		nothing = files.empty();
+		files.erase(std::remove_if(files.begin(), files.end(), [&](const std::string &f) {
+			return f.compare(0, 7, "source/") == 0 ? !source : !cache;
+		}), files.end());
+		copy = !files.empty();
 	});
-	if (copy && files.empty()) {
+	if (nothing) {
 		failure = { "MESH-E-NOT-FOUND", "no preinstalled models in " + s.preinstalled + " (in an exported game, add the folder to the export preset's non-resource filter)" };
 		return false;
 	}
@@ -233,7 +247,12 @@ bool prepare_folders(const Session &s, Job &job, Failure &failure) {
 		if (copy && !has_dir(s.data_dir)) {
 			gd::call_static("DirAccess", "rename_absolute", 852856452, GDEXTENSION_VARIANT_TYPE_INT, { Var(partial), Var(s.data_dir) });
 		} else if (copy) {
-			gd::call_static("DirAccess", "rename_absolute", 852856452, GDEXTENSION_VARIANT_TYPE_INT, { Var(partial + "/cache"), Var(s.data_dir + "/cache") });
+			for (const char *part : { "/cache", "/source" }) {
+				if (!has_dir(partial + part)) continue;
+				// An empty source/ stands in for none; only an empty folder is removed.
+				gd::call_static("DirAccess", "remove_absolute", 166001499, GDEXTENSION_VARIANT_TYPE_INT, { Var(s.data_dir + part) });
+				gd::call_static("DirAccess", "rename_absolute", 852856452, GDEXTENSION_VARIANT_TYPE_INT, { Var(partial + part), Var(s.data_dir + part) });
+			}
 		}
 		make_dir(s.catalog_only ? s.source : s.data_dir);
 	});
