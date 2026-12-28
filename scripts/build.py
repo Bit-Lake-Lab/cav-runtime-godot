@@ -59,8 +59,9 @@ def windows():
             f"/IMPLIB:{BUILD}\\cav_godot.lib")
     else:
         run("zig", "c++", "-target", "x86_64-windows-gnu", *FLAGS, "-shared", "-s", *SOURCES, "-o", out)
-        for extra in ("cav_godot.lib", "cav_godot.pdb"):
-            (out.parent / extra).unlink(missing_ok=True)
+    for extra in out.parent.iterdir():
+        if extra.suffix in (".lib", ".pdb", ".exp"):
+            extra.unlink()
 
 
 def linux(arch, folder):

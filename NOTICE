@@ -1,0 +1,12 @@
+cav-godot
+Copyright 2026 Bit Lake Lab LLC
+
+This product includes software developed by Bit Lake Lab.
+
+The sources in this repository are licensed under the Apache License, Version 2.0 (see LICENSE),
+except thirdparty/godot/gdextension_interface.h, which is Godot Engine's, under the MIT licence
+in that file.
+
+The CAV Runtime libraries that the released addon carries (libmesh_ffi.dylib, libmesh_ffi.so,
+mesh_ffi.dll, and the runtime inside cav_godot.xcframework) are not covered by the Apache
+License. Their terms are in LICENSE-BINARIES.md.

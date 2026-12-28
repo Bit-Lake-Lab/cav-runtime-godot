@@ -57,7 +57,9 @@ static func from_wav(wav: PackedByteArray) -> AudioStreamWAV:
 
 static func _from_float(samples: PackedByteArray) -> PackedByteArray:
 	var out := PackedByteArray()
-	out.resize(samples.size() / 4 * 2)
-	for i in samples.size() / 4:
+	@warning_ignore("integer_division")
+	var count := samples.size() / 4
+	out.resize(count * 2)
+	for i in count:
 		out.encode_s16(i * 2, clampi(roundi(samples.decode_float(i * 4) * 32767.0), -32768, 32767))
 	return out

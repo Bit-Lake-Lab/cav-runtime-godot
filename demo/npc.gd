@@ -60,4 +60,4 @@ func _on_decided(answers: Dictionary) -> void:
 
 
 func _on_loading(phase: String, done: int, total: int) -> void:
-	status.text = "%s %d %%" % [phase, 100 * done / total] if total else phase
+	status.text = "%s %d %%" % [phase, roundi(100.0 * done / total)] if total else phase
