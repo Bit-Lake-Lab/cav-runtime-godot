@@ -1,0 +1,18 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="CAV Runtime"
+config/description="AI models inside the game, on the player's machine"
+config/version="0.1.0"
+run/main_scene="res://demo/npc.tscn"
+config/features=PackedStringArray("4.3")
+config/icon="res://icon.svg"

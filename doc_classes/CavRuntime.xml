@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CavRuntime" inherits="RefCounted" version="4.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		AI models on the player's machine: chat, decisions, embeddings and speech.
+	</brief_description>
+	<description>
+		The CAV Runtime downloads a model once, checks it, converts it for this machine and computes it here, on the processor or the graphics card. Nothing is sent to a server to compute an answer.
+		[codeblock]
+		var ai := CavRuntime.shared()
+		await ai.ensure("smollm-135m").finished
+		var task := ai.chat("smollm-135m", "Greet the player.", {"max_tokens": 40})
+		await task.finished
+		print(task.text)
+		[/codeblock]
+		Every call returns a [CavTask] at once and computes on a thread of its own, so none stops the game. Call from the main thread. A node of a scene can use [CavChat] and [CavDecision] instead.
+		The runtime opens at the first call, and its settings are fixed from then until [method close]. A data folder is open in one process at a time; objects of this class with the same settings share it.
+		Models are named by their id in the catalog: see [method list_catalog]. Each has its publisher's licence: read it ([method license]) before shipping a game with it.
+	</description>
+	<tutorials>
+		<link title="CAV Runtime for Godot">https://github.com/Bit-Lake-Lab/cav-godot</link>
+	</tutorials>
+	<methods>
+		<method name="audio_part" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="wav" type="PackedByteArray" />
+			<description>
+				A part of a chat message with a WAV file, for models that hear.
+			</description>
+		</method>
+		<method name="can_decide" qualifiers="static">
+			<return type="bool" />
+			<description>
+				True if the runtime library has [method decide]: 0.10.0 and later.
+			</description>
+		</method>
+		<method name="chat">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="messages" type="Variant" />
+			<param index="2" name="options" type="Dictionary" default="{}" />
+			<description>
+				Asks a chat model, streaming the answer in [signal CavTask.text_received]. [param messages] is a question, an [Array] of messages ([code]{"role": "user", "content": "..."}[/code], also [code]system[/code], [code]assistant[/code] and [code]tool[/code]) or a whole OpenAI chat request. A message's [code]content[/code] may be a list of parts, such as [method image_part].
+				[param options] are more fields of the request: [code]max_tokens[/code], [code]temperature[/code] (0: always the likeliest answer), [code]top_p[/code], [code]top_k[/code], [code]min_p[/code], [code]seed[/code], [code]stop[/code], [code]tools[/code], [code]tool_choice[/code], [code]reasoning[/code] (true: think first), and [code]session[/code], a name under which the engine keeps the conversation it computed, so that the next turn costs only what is new.
+			</description>
+		</method>
+		<method name="chat_or_escalate">
+			<return type="CavTask" />
+			<param index="0" name="local" type="String" />
+			<param index="1" name="remote" type="String" />
+			<param index="2" name="messages" type="Variant" />
+			<param index="3" name="threshold" type="float" default="0.5" />
+			<description>
+				Answers with the model [param local], or with [param remote] on the [member gateway] when the local answer's confidence is below [param threshold]. The answer is not streamed.
+			</description>
+		</method>
+		<method name="close">
+			<return type="CavTask" />
+			<description>
+				Cancels this object's calls and closes the runtime once they ended. The next call opens it again, with the settings of then. Not needed when the game quits.
+			</description>
+		</method>
+		<method name="decide">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="state" type="Variant" />
+			<param index="2" name="questions" type="Dictionary" />
+			<param index="3" name="images" type="Array" default="[]" />
+			<description>
+				Answers typed questions about [param state] (text, or a dictionary that describes the situation) with a probability for every option, without generating text. The answers are in [member CavTask.answers].
+				Each question has a [code]type[/code] ([code]noul[/code], a yes or no; [code]choice[/code]; [code]score[/code]), its [code]instructions[/code], and its [code]criteria[/code]: the options and what each means, or the levels of a score from the lowest up. [CavDecision] has functions that write them. [param images] are [Image]s, or the bytes of PNG, JPEG or WebP files.
+				Fails with [code]MESH-E-UNSUPPORTED[/code] when the runtime library is older than 0.10.0, or the model cannot decide.
+			</description>
+		</method>
+		<method name="device_info">
+			<return type="CavTask" />
+			<description>
+				The runtime's version and engines, and this machine's processor, graphics cards and memory: what to choose a model's size by.
+			</description>
+		</method>
+		<method name="embed">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="input" type="Variant" />
+			<description>
+				The embeddings of a text or of an [Array] of them, in [member CavTask.embeddings]. The catalog holds no embedding models: use one of your own [member source].
+			</description>
+		</method>
+		<method name="ensure">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="options" type="Dictionary" default="{}" />
+			<description>
+				Makes a model ready: downloads it if this machine does not have it, checks it, converts it and loads it into memory. [signal CavTask.progress] tells how far it is. Once installed, a model loads without a network.
+				[param options]: [code]device[/code] ([code]"cpu"[/code], [code]"gpu"[/code] or [code]"auto"[/code]), [code]threads[/code] (leave some to the game), [code]context[/code] (the longest conversation, in tokens), [code]update[/code] (true: install the catalog's later version), [code]engine[/code].
+			</description>
+		</method>
+		<method name="get_runtime_version" qualifiers="static">
+			<return type="String" />
+			<description>
+				The version of the runtime library, or an empty text if it could not be loaded.
+			</description>
+		</method>
+		<method name="get_sdk_version" qualifiers="static">
+			<return type="String" />
+			<description>
+				The version of this addon.
+			</description>
+		</method>
+		<method name="image_part" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="image" type="Variant" />
+			<description>
+				A part of a chat message with an [Image], or the bytes of a PNG, JPEG or WebP file, for models that see.
+			</description>
+		</method>
+		<method name="infer">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="inputs" type="Dictionary" />
+			<description>
+				Runs a model of tensors (ONNX): [code]{"x": {"dtype": "f32", "shape": [1, 4], "data": [...]}}[/code]. The answer's [code]outputs[/code] are written the same way.
+			</description>
+		</method>
+		<method name="is_available" qualifiers="static">
+			<return type="bool" />
+			<description>
+				True if this platform has a runtime library and it could be loaded. Otherwise every call fails with [code]MESH-E-NO-RUNTIME[/code].
+			</description>
+		</method>
+		<method name="license">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<description>
+				The licence of a model of the catalog, as its publisher writes it, in [member CavTask.text].
+			</description>
+		</method>
+		<method name="list_catalog">
+			<return type="CavTask" />
+			<description>
+				The models of the [member catalog], with what each can do, its size, its licence, whether it is installed and whether it has an update.
+			</description>
+		</method>
+		<method name="list_installed">
+			<return type="CavTask" />
+			<description>
+				The models on this machine and the bytes they take.
+			</description>
+		</method>
+		<method name="list_source">
+			<return type="CavTask" />
+			<description>
+				The models of [member source], each at its latest version.
+			</description>
+		</method>
+		<method name="open">
+			<return type="CavTask" />
+			<description>
+				Opens the runtime now rather than at the first call, for instance to report a problem early.
+			</description>
+		</method>
+		<method name="read_file">
+			<return type="CavTask" />
+			<param index="0" name="key" type="String" />
+			<description>
+				A file that [member source] publishes beside its models.
+			</description>
+		</method>
+		<method name="remove">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<description>
+				Unloads a model and deletes it from this machine. The answer has [code]bytes_freed[/code].
+			</description>
+		</method>
+		<method name="reset_session">
+			<return type="CavTask" />
+			<param index="0" name="session" type="String" />
+			<description>
+				Frees what the engine kept of a chat session.
+			</description>
+		</method>
+		<method name="segment">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="request" type="Dictionary" />
+			<description>
+				The mask of what is at some points or strokes of an image, as the runtime's C API takes and returns them.
+			</description>
+		</method>
+		<method name="shared" qualifiers="static">
+			<return type="CavRuntime" />
+			<description>
+				The runtime of the game, the one [CavChat] and [CavDecision] use. Set its properties before the first call.
+			</description>
+		</method>
+		<method name="speak">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="text" type="String" />
+			<param index="2" name="voice" type="String" default="&quot;&quot;" />
+			<param index="3" name="speed" type="float" default="1.0" />
+			<description>
+				Text to speech: a WAV file in [member CavTask.audio]. [code]result.voices[/code] lists the model's voices.
+			</description>
+		</method>
+		<method name="transcribe">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<param index="1" name="wav" type="PackedByteArray" />
+			<param index="2" name="options" type="Dictionary" default="{}" />
+			<description>
+				Speech to text, in [member CavTask.text]. [param wav] is a WAV file of any rate: see [method CavAudio.to_wav]. With [code]timestamps[/code] true in [param options], the answer has [code]segments[/code] and [code]words[/code] with their times.
+			</description>
+		</method>
+		<method name="unload">
+			<return type="CavTask" />
+			<param index="0" name="model" type="String" />
+			<description>
+				Frees the memory of a model. Its files stay.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="catalog" type="String" setter="set_catalog" getter="get_catalog" default="&quot;https://cavchat-api.bitlakelab.com/v1/models/catalog&quot;">
+			The catalog models are named from: a URL or a path. The default is Bit Lake Lab's; empty for none.
+		</member>
+		<member name="data_dir" type="String" setter="set_data_dir" getter="get_data_dir" default="&quot;user://cav_runtime&quot;">
+			The folder models are kept in.
+		</member>
+		<member name="gateway" type="String" setter="set_gateway" getter="get_gateway" default="&quot;&quot;">
+			The gateway [method chat_or_escalate] hands questions to.
+		</member>
+		<member name="gateway_token" type="String" setter="set_gateway_token" getter="get_gateway_token" default="&quot;&quot;">
+			The token for [member gateway]. Whoever has the game can read it.
+		</member>
+		<member name="preinstalled" type="String" setter="set_preinstalled" getter="get_preinstalled" default="&quot;&quot;">
+			A folder with models shipped with the game, such as [code]res://models[/code], copied to [member data_dir] the first time. [code]addons/cav_runtime/tools/preinstall.gd[/code] makes one.
+		</member>
+		<member name="requires" type="PackedStringArray" setter="set_requires" getter="get_requires" default="PackedStringArray()">
+			Rules every model must meet, such as [code]signed-by &lt;hex key&gt;[/code].
+		</member>
+		<member name="source" type="String" setter="set_source" getter="get_source" default="&quot;&quot;">
+			Your own models: a CAVS DB repository, as a URL or a folder. Empty for none.
+		</member>
+		<member name="token" type="String" setter="set_token" getter="get_token" default="&quot;&quot;">
+			The token for [member source]. Whoever has the game can read it.
+		</member>
+	</members>
+</class>

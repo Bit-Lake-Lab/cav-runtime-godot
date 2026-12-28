@@ -1,0 +1,9 @@
+/build/
+/dist/
+/natives/
+/addons/cav_runtime/bin/*
+.godot/
+.claude/
+.DS_Store
+__pycache__/
+/export_presets.cfg

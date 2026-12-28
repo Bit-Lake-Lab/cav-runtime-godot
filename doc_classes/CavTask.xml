@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CavTask" inherits="RefCounted" version="4.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		A call of the CAV Runtime under way, and its result.
+	</brief_description>
+	<description>
+		Every call of [CavRuntime] returns one at once and computes on a thread of its own. Its signals are emitted on the main thread, between frames, so a handler may touch the scene.
+		[codeblock]
+		var task := CavRuntime.shared().chat("smollm-135m", "Hello!")
+		task.text_received.connect(func(piece): $Label.text += piece)
+		await task.finished
+		if not task.is_ok():
+			push_warning(task.error_message)
+		[/codeblock]
+		[signal finished] is emitted once, never before the call that created the task returns: await it right away, or check [method is_done] first. A task under way keeps itself alive; there is no need to hold it.
+	</description>
+	<tutorials>
+		<link title="CAV Runtime for Godot">https://github.com/Bit-Lake-Lab/cav-godot</link>
+	</tutorials>
+	<methods>
+		<method name="cancel">
+			<return type="void" />
+			<description>
+				Stops the call. A chat ends at its next piece of text, with what there was; [method CavRuntime.ensure] at its next step, and what was downloaded stays for the next time. Other calls cannot be stopped: the task finishes now with [code]MESH-E-CANCELLED[/code], and the result is dropped when it comes.
+			</description>
+		</method>
+		<method name="is_cancelled">
+			<return type="bool" />
+			<description>
+				True if the task finished because of [method cancel]. A chat cut short is also [method is_ok], with the text there was.
+			</description>
+		</method>
+		<method name="is_done">
+			<return type="bool" />
+			<description>
+				True once [signal finished] was emitted, whatever the outcome.
+			</description>
+		</method>
+		<method name="is_ok">
+			<return type="bool" />
+			<description>
+				True once the task finished without an error.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="answers" type="Dictionary" setter="" getter="get_answers">
+			The answers of [method CavRuntime.decide], by question.
+		</member>
+		<member name="audio" type="PackedByteArray" setter="" getter="get_audio">
+			The WAV file [method CavRuntime.speak] made. See [method CavAudio.from_wav].
+		</member>
+		<member name="embeddings" type="Array" setter="" getter="get_embeddings">
+			The vectors of [method CavRuntime.embed], a [PackedFloat32Array] for each input.
+		</member>
+		<member name="error_code" type="String" setter="" getter="get_error_code">
+			The runtime's code of what went wrong, such as [code]MESH-E-NO-SPACE[/code] or [code]MESH-E-SOURCE-UNREACHABLE[/code]. Empty when nothing did.
+		</member>
+		<member name="error_message" type="String" setter="" getter="get_error_message">
+			What went wrong, in words, for a log rather than for the player.
+		</member>
+		<member name="json" type="String" setter="" getter="get_json">
+			The result as the runtime wrote it.
+		</member>
+		<member name="model" type="String" setter="" getter="get_model">
+			The model the call was made with.
+		</member>
+		<member name="result" type="Dictionary" setter="" getter="get_result">
+			The whole result. For a chat, an OpenAI chat response with the runtime's timings in [code]mesh[/code].
+		</member>
+		<member name="text" type="String" setter="" getter="get_text">
+			The text of a chat (while it streams, what there is so far), a transcription, a licence or a file.
+		</member>
+		<member name="tool_calls" type="Array" setter="" getter="get_tool_calls">
+			The functions the model wants called: dictionaries with [code]id[/code], [code]name[/code] and [code]arguments[/code] (a [Dictionary]).
+		</member>
+	</members>
+	<signals>
+		<signal name="finished">
+			<param index="0" name="task" type="CavTask" />
+			<description>
+				The call is over, well or badly.
+			</description>
+		</signal>
+		<signal name="progress">
+			<param index="0" name="event" type="Dictionary" />
+			<description>
+				While [method CavRuntime.ensure] works: [code]phase[/code] ([code]resolve[/code], [code]download[/code], [code]verify[/code], [code]convert[/code], [code]load[/code]; [code]preinstall[/code] while the models shipped with the game are copied), [code]done[/code] and [code]total[/code] (bytes for a download; 0 is unknown).
+			</description>
+		</signal>
+		<signal name="text_received">
+			<param index="0" name="piece" type="String" />
+			<description>
+				The next piece of a chat's answer.
+			</description>
+		</signal>
+	</signals>
+</class>
