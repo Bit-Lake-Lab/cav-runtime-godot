@@ -62,7 +62,7 @@ jobs:
       - name: The addon as it is released
         run: |
           rm -rf addons
-          unzip -q dist/cav-runtime-godot-[0-9]*.zip
+          python3 -m zipfile -e dist/cav-runtime-godot-[0-9]*.zip .
       - name: Import (twice, see the README)
         run: |
           "godot/${{ matrix.exe }}" --headless --path . --import || true
