@@ -77,7 +77,7 @@ the reviewer may ask.
 |---|---|
 | Thumbnail (16:9, required) | `thumbnail.png`, 1280×720: a piece of the example game, with the add-on's icon |
 | Screenshots, 1920×1080 | `screenshot-1.png` the courtyard; `screenshot-2.png` the guard asks; `screenshot-3.png` his answer, and how he judged; `screenshot-4.png` the chase; `screenshot-5.png` the class reference in the editor |
-| Video | The store takes a YouTube or PeerTube link. Upload `night-watch.mp4` (43 s, no sound) and paste its address. It is a real game with both models, at real speed, played by `tests/bot.gd` on an Apple M5 Pro |
+| Video | The store takes a YouTube or PeerTube link. Upload `night-watch.mp4` (49 s, 1920×1080, no sound) and paste its address. It is a real game with both models, at real speed, played by `tests/bot.gd` on an Apple M5 Pro |
 
 ## Versions
 

@@ -111,6 +111,9 @@ segmentation need a `source` of your own.
 To use any other model, convert it with CavChat: **[Your own models](docs/converted-models.md)**
 explains it step by step.
 
+**[Choosing a model](docs/choosing-a-model.md)** says which one suits each task, what it takes of
+disk and memory, and how fast it is on a small PC and on a Mac.
+
 Models are kept in `user://cav_runtime`.
 
 ### Shipping a model inside the game
