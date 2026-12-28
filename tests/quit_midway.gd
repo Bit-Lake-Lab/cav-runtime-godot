@@ -1,7 +1,7 @@
 ## Quits in the middle of a call; run.gd's test_quit_midway runs it once for each of WAYS.
 extends SceneTree
 
-const WAYS := ["opening", "ensure", "chat", "chat_node", "device_info"]
+const WAYS := ["opening", "ensure", "chat", "chat_node", "decide", "device_info"]
 
 
 func _initialize() -> void:
@@ -28,6 +28,9 @@ func _run() -> void:
 			root.add_child(chat)
 			chat.say("Tell me a long story.")
 			await chat.text_received
+		"decide":
+			await rt.ensure(model).finished
+			rt.decide(model, "The player draws a sword. ".repeat(80), {"hostile": CavDecision.yes_no("Is the player hostile?")})
 		"device_info":
 			rt.device_info()
 	print("quitting")

@@ -68,7 +68,8 @@
 			<description>
 				Answers typed questions about [param state] (text, or a dictionary that describes the situation) with a probability for every option, without generating text. The answers are in [member CavTask.answers].
 				Each question has a [code]type[/code] ([code]noul[/code], a yes or no; [code]choice[/code]; [code]score[/code]), its [code]instructions[/code], and its [code]criteria[/code]: the options and what each means, or the levels of a score from the lowest up. [CavDecision] has functions that write them. [param images] are [Image]s, or the bytes of PNG, JPEG or WebP files.
-				Fails with [code]MESH-E-UNSUPPORTED[/code] when the runtime library is older than 0.10.0, or the model cannot decide.
+				Use a model made to decide, such as [code]tev1-0.8b[/code]; any chat model answers too, but the smallest ones choose badly.
+				Fails with [code]MESH-E-INVALID[/code] when a question is not well formed, and with [code]MESH-E-UNSUPPORTED[/code] when the model cannot decide or the runtime library is older than 0.10.0.
 			</description>
 		</method>
 		<method name="device_info">
@@ -169,7 +170,7 @@
 			<return type="CavTask" />
 			<param index="0" name="model" type="String" />
 			<description>
-				Unloads a model and deletes it from this machine. The answer has [code]bytes_freed[/code].
+				Unloads a model and deletes it from this machine. The answer has [code]bytes_freed[/code]. Runtime 0.10.0 leaves part of the model on the disk: to free everything, [method close] the runtime and delete [member data_dir].
 			</description>
 		</method>
 		<method name="reset_session">

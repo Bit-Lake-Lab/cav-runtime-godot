@@ -9,4 +9,5 @@ in that file.
 
 The CAV Runtime libraries that the released addon carries (libmesh_ffi.dylib, libmesh_ffi.so,
 mesh_ffi.dll, and the runtime inside cav_godot.xcframework) are not covered by the Apache
-License. Their terms are in LICENSE-BINARIES.md.
+License. Their terms are in LICENSE-BINARIES.md. The third-party software inside them, and its
+licences, are listed in addons/cav_runtime/THIRD-PARTY-NOTICES.txt of the released addon.

@@ -21,4 +21,8 @@ source code is not published.
 You may use the binaries, and redistribute them unmodified inside the games and applications you
 build with this addon.
 
+The libraries include third-party software under its own licences: `THIRD-PARTY-NOTICES.txt`, in the
+released addon, lists it. A game that ships the libraries should carry that file, or its text in
+the credits.
+
 The full terms will be written after that review.

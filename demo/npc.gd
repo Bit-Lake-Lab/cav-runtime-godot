@@ -8,8 +8,11 @@ const ACTIONS := {
 	"alarm": "the player threatens the guard or draws a weapon",
 }
 
-## Any chat model of the catalog. This one is 400 MB, under Apache-2.0.
+## What the guard says: any chat model of the catalog. This one is 400 MB, under Apache-2.0.
 @export var model := "qwen2.5-0.5b"
+## What the guard does: a model made to decide, 830 MB, under Apache-2.0. The chat model above
+## could be asked too, but one that small opens the gate to everybody.
+@export var decision_model := "tev1-0.8b"
 
 var suspicion := 0.2
 
@@ -24,9 +27,12 @@ var suspicion := 0.2
 
 func _ready() -> void:
 	guard.model = model
-	brain.model = model
+	brain.model = decision_model
 	guard.loading.connect(_on_loading)
-	guard.loaded.connect(func() -> void: status.text = "")
+	guard.loaded.connect(brain.load_model)
+	brain.loading.connect(_on_loading)
+	brain.loaded.connect(func() -> void: status.text = "")
+	brain.failed.connect(func(_code: String, message: String) -> void: status.text = message)
 	guard.failed.connect(func(_code: String, message: String) -> void: status.text = message)
 	guard.text_received.connect(func(piece: String) -> void: balloon.text += piece)
 	brain.questions = {
@@ -43,10 +49,7 @@ func _on_says(text: String) -> void:
 	says.clear()
 	balloon.text = ""
 	guard.say(text)
-	if CavRuntime.can_decide():
-		brain.decide({"player_says": text, "place": "the gate at night", "suspicion": suspicion})
-	else:
-		status.text = "The guard only talks: decisions need CAV Runtime 0.10.0, this is %s" % CavRuntime.get_runtime_version()
+	brain.decide({"player_says": text, "place": "the gate at night", "suspicion": suspicion})
 
 
 func _on_decided(answers: Dictionary) -> void:

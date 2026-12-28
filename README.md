@@ -37,9 +37,12 @@ calls your functions (`tools`, `tool_called`).
 ## A character that decides
 
 `CavDecision` answers typed questions about a situation, with a probability for every option and
-no text to parse. It needs CAV Runtime 0.10.0 (`CavRuntime.can_decide()`):
+no text to parse. Use a model made to decide, such as `tev1-0.8b` (830 MB,
+Apache-2.0). Any chat model answers too, but the smallest ones choose badly: in a trial with three
+lines said to a guard, `tev1-0.8b` chose right each time, and `qwen2.5-0.5b` always the same option.
 
 ```gdscript
+brain.model = "tev1-0.8b"
 brain.questions = {
     "action": CavDecision.choice("What does the guard do?", {
         "attack": "the player is a threat", "talk": "the player is friendly", "flee": null}),
@@ -51,7 +54,7 @@ if answers and answers.action.choice == "attack":
     attack()
 ```
 
-`demo/npc.tscn` puts both together: a guard at a gate.
+`demo/npc.tscn` puts both together: a guard at a gate. It downloads 1.2 GB of models.
 
 ## Everything else
 
@@ -142,6 +145,8 @@ not exist.
   read, and check what a model asks your game to do.
 - `cancel()` stops a chat at its next piece of text and `ensure()` at its next step. Other calls
   run to their end in the background, unheard.
+- `remove()` leaves part of a model on the disk with runtime 0.10.0: of smollm-135m, which takes
+  276 MB, it frees 92. To free everything, close the runtime and delete its folder.
 - When the game quits, calls are cancelled and waited for, five seconds at most.
 - Importing a project for the first time with `godot --headless --import` can crash Godot 4.8
   as it quits, with any extension that has a class. The import is done by then: run it again.
@@ -166,3 +171,5 @@ python3 scripts/package.py                  # dist/, with every platform fetched
 The addon's code is under the [Apache License 2.0](LICENSE). The CAV Runtime libraries it ships
 are proprietary software of Bit Lake Lab, in binary form only: see
 [LICENSE-BINARIES.md](LICENSE-BINARIES.md). Those terms are still a draft under legal review.
+The third-party software inside the libraries is listed in `THIRD-PARTY-NOTICES.txt`, which the
+released addon carries: ship it with your game too.

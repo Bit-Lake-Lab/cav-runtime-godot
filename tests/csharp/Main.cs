@@ -33,6 +33,13 @@ public partial class Main : Node
             var reply = await ai.Chat(model, "Say hello.", new() { ["max_tokens"] = 12 }).OnText(p => heard += p);
             Check(reply.Text != "" && reply.Text == heard, $"chat: {reply.Text}");
 
+            var judged = await ai.Decide(model, "The player draws a sword.", new()
+            {
+                ["alarmed"] = new Godot.Collections.Dictionary { ["type"] = "noul", ["instructions"] = "Is the guard alarmed?" },
+            });
+            var yes = judged.Answers["alarmed"].AsGodotDictionary()["noul"].AsDouble();
+            Check(yes is >= 0 and <= 1, $"decide: {yes}");
+
             using var cts = new CancellationTokenSource();
             var pieces = 0;
             var story = await ai.Chat(model, "Tell me a long story.", new() { ["max_tokens"] = 400 })

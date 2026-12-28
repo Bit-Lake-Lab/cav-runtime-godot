@@ -8,6 +8,7 @@ extends CavModel
 ## @onready var brain: CavDecision = $Brain
 ##
 ## func _ready():
+##     brain.model = "tev1-0.8b"
 ##     brain.questions = {
 ##         "action": CavDecision.choice("What does the guard do?", {
 ##             "attack": "the player is a threat", "talk": "the player is friendly", "flee": null}),
@@ -17,7 +18,8 @@ extends CavModel
 ##     var answers: Dictionary = await brain.decided
 ##     if answers: act(answers.action.choice)
 ## [/codeblock]
-## Needs CAV Runtime 0.10.0 or later: see [method CavRuntime.can_decide].
+## Use a model made to decide, such as [code]tev1-0.8b[/code]. Any chat model answers too, but the
+## smallest ones choose badly.
 
 ## The answers by question, each with [code]type[/code] and [code]choice[/code] and
 ## [code]probabilities[/code], [code]noul[/code] (the probability of yes) or [code]score[/code].

@@ -2,6 +2,7 @@
 /dist/
 /natives/
 /addons/cav_runtime/bin/*
+/addons/cav_runtime/THIRD-PARTY-NOTICES.txt
 .godot/
 .claude/
 .DS_Store

@@ -39,6 +39,9 @@ def main():
         if platform in platforms and not (ADDON / "bin" / platform / name).exists():
             sys.exit(f"addons/cav_runtime/bin/{platform}/{name} is missing")
 
+    if not (ADDON / "THIRD-PARTY-NOTICES.txt").exists():
+        sys.exit("addons/cav_runtime/THIRD-PARTY-NOTICES.txt is missing: scripts/fetch-natives.py brings it")
+
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     addon = dist / f"cav-runtime-godot-{version}.zip"

@@ -137,7 +137,7 @@ func test_ensure() -> void:
 	check(frames[0] > 3, "frames went on meanwhile", frames[0])
 	task = rt.list_installed()
 	await task.finished
-	check(task.result.models.size() == 1 and task.result.models[0].loaded, "installed", task.json)
+	check(task.result.models.any(func(m: Dictionary) -> bool: return m.id == model and m.loaded), "installed", task.json)
 	task = rt.license(model)
 	await task.finished
 	check(task.text.length() > 100, "licence", task.error_message)
@@ -234,22 +234,47 @@ func test_decide() -> void:
 	}
 	var state := {"player": "draws a sword", "distance": 3}
 	var rt := open()
-	if not CavRuntime.can_decide():
-		var refused := rt.decide(model, state, questions)
-		await refused.finished
-		check(refused.error_code == "MESH-E-UNSUPPORTED" and "0.10.0" in refused.error_message, "an older runtime says so", refused.error_message)
-		return
-	var judge := OS.get_environment("CAV_RUNTIME_TEST_DECIDE")
-	if not judge:
-		judge = model
-	await rt.ensure(judge).finished
-	var task := rt.decide(judge, state, questions)
+	check(CavRuntime.can_decide(), "the runtime decides")
+	await rt.ensure(model).finished
+	var task := rt.decide(model, state, questions)
 	await task.finished
 	check(task.is_ok(), "decide", task.error_message)
 	if task.is_ok():
-		check(task.answers.action.choice in ["attack", "talk"], "a choice", task.json)
-		check(task.answers.alarmed.noul >= 0 and task.answers.alarmed.noul <= 1, "a yes or no", task.json)
-		check(task.answers.trust.score is float or task.answers.trust.score is int, "a score", task.json)
+		var action: Dictionary = task.answers.action
+		check(action.choice in ["attack", "talk"] and absf(action.probabilities.attack + action.probabilities.talk - 1) < 0.01, "a choice", action)
+		check(task.answers.alarmed.noul >= 0 and task.answers.alarmed.noul <= 1, "a yes or no", task.answers.alarmed)
+		check(task.answers.trust.score >= 0 and task.answers.trust.score <= 2, "a score", task.answers.trust)
+
+	for wrong: Dictionary in [{}, {"q": {"type": "maybe", "instructions": "?"}}, {"q": CavDecision.choice("?", {})}]:
+		task = rt.decide(model, state, wrong)
+		await task.finished
+		check(task.error_code == "MESH-E-INVALID", "a wrong question", [wrong, task.error_code, task.error_message])
+
+	# The node, and with a model made to decide, that it decides well.
+	var judge := OS.get_environment("CAV_RUNTIME_TEST_DECIDE")
+	var brain := CavDecision.new()
+	brain.runtime = rt
+	brain.model = judge if judge else model
+	brain.questions = {
+		"action": CavDecision.choice("What does the guard do now?", {
+			"wait": "the player has said nothing that matters yet",
+			"alarm": "the player threatens the guard or draws a weapon",
+		}),
+		"hostile": CavDecision.yes_no("Is the player hostile?"),
+	}
+	root.add_child(brain)
+	brain.decide({"player_says": "Drop your spear or I will kill you!"})
+	var threat: Dictionary = await brain.decided
+	brain.decide({"player_says": "Nice weather tonight."})
+	var small_talk: Dictionary = await brain.decided
+	check(threat.size() == 2 and small_talk.size() == 2, "CavDecision", [threat, small_talk])
+	if judge and threat and small_talk:
+		check(threat.action.choice == "alarm" and small_talk.action.choice == "wait", "it tells a threat", [threat, small_talk])
+		check(threat.hostile.noul > small_talk.hostile.noul, "and who is hostile", [threat, small_talk])
+	brain.questions = {}
+	brain.decide("x")
+	check((await brain.decided) == {}, "a failure ends the wait")
+	brain.queue_free()
 
 
 func test_nodes() -> void:
