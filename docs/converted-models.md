@@ -97,7 +97,8 @@ ones otherwise.
   the model decides. The converter in CavChat 0.1.3 is older than the support for the new families
   of decision models (Clef, GLiClass, GLiNER2, NanoJev), so it cannot convert those yet. Use
   `tev1-0.8b`, from the catalog.
-- Try the model in CavChat first: if it talks well there, it will talk the same in your game.
+- CavChat 0.1.3 converts models but does not chat with the ones you converted: try them in your
+  project, from the folder (step 2), before you ship them.
 
 ## If it fails
 
