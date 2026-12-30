@@ -170,7 +170,7 @@
 			<return type="CavTask" />
 			<param index="0" name="model" type="String" />
 			<description>
-				Unloads a model and deletes it from this machine. The answer has [code]bytes_freed[/code]. Runtime 0.10.0 leaves part of the model on the disk: to free everything, [method close] the runtime and delete [member data_dir].
+				Unloads a model and deletes it from this machine. The answer has [code]bytes_freed[/code].
 			</description>
 		</method>
 		<method name="reset_session">
