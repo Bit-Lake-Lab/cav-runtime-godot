@@ -7,7 +7,7 @@ The form is at <https://store.godotengine.org/asset/new/>. Rules read on 2026-12
 
 ## Before
 
-- This repository is public, and the release `v0.1.1` has the two zips.
+- This repository is public, and the release `v0.1.2` has the two zips.
 - An account on the store. The terms of service are to be accepted by whoever publishes.
 
 ## Upload Asset
@@ -83,14 +83,14 @@ the reviewer may ask.
 
 | Field | Value |
 |---|---|
-| File | `cav-runtime-godot-0.1.1.zip` (133 MB; the limit is 1 GB) |
-| Version | 0.1.1 |
+| File | `cav-runtime-godot-0.1.2.zip` (133 MB; the limit is 1 GB) |
+| Version | 0.1.2 |
 | Minimum Godot version | 4.3 |
 | Maximum Godot version | empty (tested with 4.3 and 4.8) |
 
 **Changelog**
 
-> First version on the store, with CAV Runtime 0.10.0.
+> First version on the store, with CAV Runtime 0.13.0.
 >
 > - Chat, decision and model nodes, for GDScript and C#.
 > - Models from the catalog, or your own converted with CavChat, downloaded or shipped inside the game.

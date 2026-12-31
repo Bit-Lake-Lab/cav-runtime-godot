@@ -12,6 +12,6 @@ config_version=5
 
 config/name="CAV Runtime addon"
 config/description="AI models inside the game, on the player's machine"
-config/version="0.1.1"
+config/version="0.1.2"
 config/features=PackedStringArray("4.3")
 config/icon="res://icon.svg"

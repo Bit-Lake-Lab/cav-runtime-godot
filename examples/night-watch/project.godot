@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Night Watch"
 config/description="A small stealth game whose guard judges and answers what you type, with two AI models on the player's machine"
-config/version="0.1.1"
+config/version="0.1.2"
 run/main_scene="res://game.tscn"
 config/features=PackedStringArray("4.3")
 boot_splash/bg_color=Color(0.055, 0.067, 0.125, 1)

@@ -164,8 +164,6 @@ not exist.
   read, and check what a model asks your game to do.
 - `cancel()` stops a chat at its next piece of text and `ensure()` at its next step. Other calls
   run to their end in the background, unheard.
-- `remove()` leaves part of a model on the disk with runtime 0.10.0: of smollm-135m, which takes
-  276 MB, it frees 92. To free everything, close the runtime and delete its folder.
 - When the game quits, calls are cancelled and waited for, five seconds at most.
 - Importing a project for the first time with `godot --headless --import` can crash Godot 4.8
   as it quits, with any extension that has a class. The import is done by then: run it again.
